@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+Museum_of_Unlived_Lives_Rebuilt/

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Museum of Unlived Lives</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main id="app">
+    <section id="intro" class="screen intro">
+      <div class="intro-scenery" aria-hidden="true">
+        <div class="sun">
+          <div class="sun-inner">
+            <span class="sun-glyph">✦</span>
+            <span class="sun-caption">ARCHIVE<br>NO. 05</span>
+          </div>
+        </div>
+        <div class="silhouette"></div>
+        <div class="five-doors">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="intro-copy">
+        <div class="eyebrow">AN ARCHIVE OF ALTERNATE EXISTENCES</div>
+        <h1>The Museum of<br><em>Unlived Lives</em></h1>
+        <p class="lead">EVERY LIFE YOU DID NOT LIVE IS STILL SOMEWHERE.</p>
+        <p>Five exhibitions. Five possibilities. One visitor handed a small brass key—invited to discover why some doors stayed closed.</p>
+        <button id="enterBtn" class="primary" type="button">Enter the museum ↗</button>
+      </div>
+      <div class="footnote">A 2D INTERACTIVE LITERARY EXPERIENCE · WASD / ARROW KEYS TO WALK · PRESS ENTER TO SELECT</div>
+    </section>
+
+    <section id="game" class="screen hidden">
+      <header class="topbar">
+        <div class="brand">THE MUSEUM <span>OF UNLIVED LIVES</span></div>
+        <div class="topbar-actions">
+          <span id="aiStatus" class="ai-badge offline">ARCHIVE MODE · FALLBACK AI</span>
+          <span id="seasonLabel">THE CENTRAL HALL</span>
+          <button id="archiveBtn" class="quiet" type="button">REFLECTIONS</button>
+          <button id="helpBtn" class="quiet" type="button">HOW TO PLAY</button>
+        </div>
+      </header>
+      <div class="layout">
+        <div class="world-wrap">
+          <canvas id="world" width="1000" height="620"></canvas>
+          <div id="worldHint" class="world-hint">WASD / ARROWS TO WALK · CLICK A DOOR OR PRESS E / ENTER</div>
+          <div id="toast" class="toast"></div>
+        </div>
+        <aside class="side">
+          <div class="eyebrow" id="panelKicker">THE CENTRAL HALL</div>
+          <h2 id="panelTitle">Five doors.<br><em>Five almost-lives.</em></h2>
+          <p id="panelText">The museum has been expecting you. Walk towards a door, or click it, to enter an exhibition.</p>
+          <div id="nearby" class="nearby">THE ARCHIVE IS WAITING</div>
+          <button id="interactBtn" class="primary" type="button" disabled>Enter exhibition ↗</button>
+          <button id="curatorBtn" class="secondary" type="button">Speak to the Curator</button>
+          <div class="controls">
+            <span>MOVE</span> WASD / ARROWS or click floor<br>
+            <span>ENTER</span> E / ENTER / click door<br>
+            <span>CHOICES</span> Click or Up/Down + Enter
+          </div>
+        </aside>
+      </div>
+      <footer class="game-footer">
+        <span>THE ARCHIVE OF WHAT MIGHT HAVE BEEN</span>
+        <span id="progress">HALL · 00/05 EXHIBITIONS VISITED</span>
+      </footer>
+    </section>
+  </main>
+
+  <section id="storyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <div class="story-shell">
+      <button id="closeStory" class="modal-close" type="button" aria-label="Close exhibition">×</button>
+      <div class="story-art" id="storyArt">
+        <div class="art-symbol" id="artSymbol">✦</div>
+      </div>
+      <article class="story-content">
+        <div class="eyebrow" id="storyMeta">CHAPTER I · WINTER</div>
+        <h2 id="storyTitle">The Army of Unanswered Calls</h2>
+        <p class="subtitle" id="storySubtitle"></p>
+        <div id="storyBody" class="story-body"></div>
+
+        <div class="artifact">
+          <div class="eyebrow" id="artifactLabel">EXHIBITION OBJECTS</div>
+          <div id="artifactIcon" class="artifact-icon">✦</div>
+          <h3 id="artifactTitle"></h3>
+          <p id="artifactText"></p>
+        </div>
+
+        <div class="response-area">
+          <div class="eyebrow">PLAYER DECISION · CLICK OR USE ARROW KEYS + ENTER</div>
+          <h3 id="question">What do you decide?</h3>
+          <div id="choiceButtons" class="choices" role="group" aria-label="Decision choices"></div>
+          <div id="writeResponse" class="write-response hidden">
+            <textarea id="reflectionInput" placeholder="Write a sentence you do not want to lose..."></textarea>
+            <button id="saveReflection" class="primary" type="button">Place it in the archive ↗</button>
+          </div>
+          <p id="responseOutput" class="response-output" aria-live="polite"></p>
+        </div>
+
+        <div class="story-nav">
+          <button id="backHall" class="quiet" type="button">← Return to the hall</button>
+          <button id="speakRoomBtn" class="secondary" type="button">Speak to this life</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="chatModal" class="chat-modal hidden" role="dialog" aria-modal="true" aria-labelledby="chatName">
+    <div class="chat-card">
+      <div class="chat-head">
+        <div>
+          <div class="eyebrow">A VOICE FROM THE ARCHIVE</div>
+          <h2 id="chatName">The Curator</h2>
+        </div>
+        <button id="closeChat" class="modal-close" type="button" aria-label="Close chat">×</button>
+      </div>
+      <div class="voice-switcher" id="voiceSwitcher">
+        <button type="button" data-voice="curator" class="voice-chip active">Curator</button>
+        <button type="button" data-voice="soldier" class="voice-chip">Soldier</button>
+        <button type="button" data-voice="lawyer" class="voice-chip">Lawyer</button>
+        <button type="button" data-voice="doctor" class="voice-chip">Doctor</button>
+        <button type="button" data-voice="athlete" class="voice-chip">Athlete</button>
+        <button type="button" data-voice="writer" class="voice-chip">Literature</button>
+      </div>
+      <p id="chatIntro">Keeper of everything that didn’t happen.</p>
+      <div id="chatMessages" class="chat-messages">
+        <div class="message assistant">Welcome. You may explore the exhibitions and question their memories. Some of them believe they are the real one.</div>
+      </div>
+      <form id="chatForm">
+        <input id="chatInput" autocomplete="off" placeholder="Ask a question..." required>
+        <button class="primary" type="submit">Send ↗</button>
+      </form>
+      <div class="chat-note">LOCAL AI · OLLAMA (QWEN2.5:3B) · AUTOMATIC FALLBACK WHEN OFFLINE</div>
+    </div>
+  </section>
+
+  <section id="archiveModal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="archiveTitle">
+    <div class="help-card archive-card">
+      <button id="closeArchive" class="modal-close" type="button" aria-label="Close reflections">×</button>
+      <div class="eyebrow">VISITOR LEDGER</div>
+      <h2 id="archiveTitle">Saved Reflections</h2>
+      <div id="archiveList" class="archive-list"></div>
+      <div class="archive-actions">
+        <button id="exportArchiveBtn" class="secondary" type="button">Export TXT</button>
+        <button id="clearArchiveBtn" class="quiet" type="button">Clear local</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="helpModal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-card">
+      <button id="closeHelp" class="modal-close" type="button" aria-label="Close guide">×</button>
+      <div class="eyebrow">A SMALL GUIDE</div>
+      <h2 id="helpTitle">How to wander</h2>
+      <p>Use <b>W A S D</b> or the arrow keys to walk, or click anywhere on the floor. Click a doorway or press <b>E / Enter</b> when close to open an exhibition.</p>
+      <p>Inside each chapter, all 3 decision buttons and the blank-page reflection work with both <b>mouse click</b> and <b>keyboard (Arrow keys / Tab + Enter)</b>.</p>
+      <button id="helpOkay" class="primary" type="button">Begin wandering ↗</button>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='game.js') }}"></script>
+</body>
+</html>
